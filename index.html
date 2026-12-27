@@ -1,28 +1,26 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><meta name="apple-mobile-web-app-capable" content="yes">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Daybook</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:14px;background:#0d0f12;color:#f2f4f7;font:15px/1.45 system-ui,sans-serif}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:14px;background:#000;color:#f2f4f7;font:15px/1.45 system-ui,sans-serif}
 header,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:22px;margin:0}h2{font-size:16px;margin:24px 0 8px}
-button,input,textarea,select{font:inherit;color:inherit;background:#1b1f25;border:1px solid #343a44;border-radius:10px;padding:10px}input,textarea,select{width:100%;margin:4px 0}input[type=checkbox]{width:auto}input[type=date]{width:auto}
-.go{background:#b8f36b;color:#15200c;font-weight:800;border:0}#punch{width:100%;padding:18px;margin-top:12px}
-.card{background:#15181d;border:1px solid #292e36;border-radius:14px;padding:12px;margin-bottom:8px}.now{border-color:#b8f36b}.done{border-color:#31543a}.muted{color:#929aa6;font-size:12px}#clock{font-size:42px;font-weight:800}progress{width:100%;height:6px;accent-color:#b8f36b}
+button,input,textarea,select{font:inherit;color:inherit;background:#101a30;border:1px solid #24365e;border-radius:10px;padding:10px}input,textarea,select{width:100%;margin:4px 0}input[type=checkbox]{width:auto}input[type=date]{width:auto}
+.go{background:#2f7bff;color:#fff;font-weight:800;border:0}#punch{width:100%;padding:18px;margin-top:12px}
+.card{background:#0a0f1c;border:1px solid #1c2a4a;border-radius:14px;padding:12px;margin-bottom:8px}.now{border-color:#2f7bff}.done{border-color:#2f7bff}.muted{color:#929aa6;font-size:12px}#clock{font-size:42px;font-weight:800}progress{width:100%;height:6px;accent-color:#2f7bff}
 img,video{max-width:100%;border-radius:10px}.card img,.card video{max-height:200px}
-dialog{width:min(600px,96vw);max-height:94dvh;background:#171a20;color:inherit;border:1px solid #343a44;border-radius:18px;padding:14px}dialog::backdrop{background:#000c}
+dialog{width:min(600px,96vw);max-height:94dvh;background:#0a0f1c;color:inherit;border:1px solid #24365e;border-radius:18px;padding:14px}dialog::backdrop{background:#000c}
 #live{width:100%;max-height:45dvh;object-fit:cover;background:#000}
 #shutter{display:block;margin:10px auto;width:74px;height:74px;border-radius:50%;background:#fff;border:6px solid #777;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#shutter.rec{background:#ff5555}
 @media print{body{background:#fff;color:#000}button,dialog,input,.noprint{display:none!important}.card{background:#fff;break-inside:avoid}}
-</style></head><body>
-<header><h1>Daybook</h1><div><button id="openSet">Settings</button> <button onclick="print()">Export day</button></div></header>
-<div class="card"><div class="muted" id="dateText"></div><div id="clock"></div><b id="focus"></b><div class="muted" id="note"></div><progress id="prog" max="1"></progress><div class="muted" id="stats"></div></div>
+.bar{height:22px;background:#1c2a4a;border-radius:11px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:#2f7bff}.slot{display:block;width:100%;text-align:left}.slot span{float:right}.done{background:#123a8c}a{color:#7fb0ff;display:block}</style></head><body>
+<header><h1>Daybook</h1><div><button id="openSet">Settings</button> <button id="editPlan">Edit schedule</button></div></header>
+<div class="card"><div class="muted" id="dateText"></div><div id="clock"></div><b id="focus"></b><div class="muted" id="note"></div><div class="bar"><i id="prog"></i></div><b id="pct"></b><div class="muted" id="stats"></div></div>
 <button class="go" id="punch">Punch activity</button>
-<div class="row"><h2>History</h2><input type="date" id="day" aria-label="Day to view"></div><div id="history"></div>
-<h2>Time log</h2><div id="slots"></div>
-<div class="row"><h2>Daily tasks</h2><button id="addTask">Add task</button></div><div id="tasks"></div>
+<div class="row"><h2>Time log</h2><input type="date" id="day" aria-label="Day to view"></div><div id="slots"></div><h2>Last 7 days</h2><div class="card" id="week"></div><div class="row"><button id="dayPdf">Day PDF</button><button id="weekPdf">Week PDF</button></div><div class="row"><h2>Daily tasks</h2><button id="addTask">Add task</button></div><div id="tasks"></div>
 <dialog id="cam"><div class="row"><b>Activity punch</b><button id="close">Close</button></div><video id="live" autoplay playsinline muted></video>
 <button id="shutter" aria-label="Tap for photo, hold for video"></button><div class="row"><span class="muted" id="status"></span><button id="flip">Flip camera</button></div><div id="preview"></div>
 <label class="muted">Or use your phone's camera<input type="file" id="file" accept="image/*,video/*" capture="environment"></label>
-<select id="slot"></select><textarea id="desc" placeholder="What were you doing? (optional)"></textarea><input id="loc" placeholder="Location"><button class="go" id="save">Save punch</button></dialog>
+<textarea id="desc" placeholder="What were you doing? (optional)"></textarea><input id="loc" placeholder="Location"><button class="go" id="save">Save punch</button></dialog>
 <dialog id="set"><div class="row"><b>Settings</b><button onclick="set.close()">Close</button></div>
 <label>Day start<input type="time" id="start"></label><label>Day end<input type="time" id="end"></label><label><input type="checkbox" id="rem"> Hourly reminder while app is open</label>
 <p><button class="go" id="saveSet">Save settings</button></p><p><button id="backup">Download backup</button></p><label class="muted">Restore a backup<input type="file" id="restore" accept=".json"></label><p><button id="clear">Delete all data</button></p></dialog>
-<script src="app.js"></script></body></html>
+<dialog id="detail"><div class="row"><b id="dTitle"></b><button onclick="detail.close()">Close</button></div><div id="dBody"></div></dialog><dialog id="plan"><div class="row"><b>Edit schedule</b><button onclick="plan.close()">Cancel</button></div><p class="muted">Each slot lasts 30 minutes. Other times count as overtime.</p><div id="rows"></div><button id="addRow">Add slot</button> <button class="go" id="savePlan">Save schedule</button></dialog><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="app.js"></script></body></html>
